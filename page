@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Surprise for Lotus 🔒🌸</title>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@200;300;400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+--p: #ffb7c5; --d: #ff85a2; --bg: #030303; --glass: rgba(255, 255, 255, 0.05);
+--neon-blue: #00e6ff; --gold: #ffd700;
+}
+
+body {
+background: var(--bg); color: white; font-family: 'Montserrat', sans-serif;
+margin: 0; overflow: hidden; height: 100vh; display: flex;
+justify-content: center; align-items: center;
+transition: background 3s ease-in-out, color 3s ease-in-out;
+}
+
+.stars { position: absolute; width: 100%; height: 100%; z-index: -2; background: radial-gradient(circle at center, transparent 0%, rgba(0,0,0,0.8) 100%); }
+
+.petal {
+position: absolute; animation: fall linear infinite; z-index: 90; top: -50px;
+font-size: 28px; user-select: none; cursor: pointer; pointer-events: auto;
+transition: transform 0.1s ease;
+}
+
+@keyframes petal-pop {
+0% { transform: scale(1); opacity: 1; }
+100% { transform: scale(2.5); opacity: 0; filter: blur(5px); }
+}
+.petal-popped { animation: petal-pop 0.4s forwards !important; pointer-events: none; }
+
+.click-heart {
+position: fixed; color: #ff4d6d; font-size: 20px; pointer-events: none; z-index: 1000;
+animation: heartFloat 1s ease-out forwards;
+}
+@keyframes heartFloat {
+0% { transform: translateY(0) scale(1); opacity: 1; }
+100% { transform: translateY(-100px) translateX(var(--drift)) scale(1.5) rotate(20deg); opacity: 0; }
+}
+
+@keyframes fall {
+0% { transform: translateY(0vh) rotate(0deg); opacity: 0; }
+10% { opacity: 1; }
+100% { transform: translateY(115vh) rotate(720deg); opacity: 0; }
+}
+
+#countdown-timer { display: flex; gap: 15px; justify-content: center; margin: 20px 0; }
+.time-unit { background: rgba(255, 255, 255, 0.1); padding: 10px; border-radius: 10px; min-width: 60px; border: 1px solid var(--p); }
+.time-unit span { display: block; font-size: 1.5rem; font-weight: 600; color: var(--p); }
+.time-label { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 1px; }
+
+.container {
+text-align: center; width: 90%; max-width: 500px; padding: 40px 20px;
+background: var(--glass); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.1);
+border-radius: 30px; position: relative; z-index: 10; transition: opacity 1s, transform 1s;
+}
+.hidden { display: none !important; }
+.lotus-title { font-family: 'Dancing Script', cursive; font-size: 4rem; color: var(--p); text-shadow: 0 0 20px var(--p); margin: 10px 0; }
+.btn-elegant { background: rgba(255,255,255,0.1); border: 1px solid var(--p); color: white; padding: 12px 35px; border-radius: 50px; cursor: pointer; letter-spacing: 3px; font-size: 0.7rem; transition: 0.4s; margin-top: 15px; text-transform: uppercase; display: inline-block; }
+
+.visualizer-container { position: fixed; bottom: 0; left: 0; width: 100%; height: 40px; display: flex; align-items: flex-end; justify-content: center; gap: 4px; padding-bottom: 5px; opacity: 0.5; pointer-events: none; }
+.v-bar { width: 4px; background: var(--p); border-radius: 2px; animation: v-bounce 0.5s ease-in-out infinite alternate; box-shadow: 0 0 10px var(--p); }
+@keyframes v-bounce { 0% { height: 5px; } 100% { height: 35px; } }
+
+#noteModal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; color: #333; padding: 30px; width: 280px; border-radius: 20px; font-family: 'Dancing Script'; font-size: 1.4rem; display: none; z-index: 3000; text-align: center; box-shadow: 0 10px 50px rgba(0,0,0,0.5); }
+#typewriter-text { min-height: 100px; line-height: 1.4; }
+.mystery-box { height: 80px; border: 1px solid rgba(255,255,255,0.1); border-radius: 15px; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.6s; position: relative; overflow: hidden; }
+.mystery-box.revealed { background: var(--p); transform: scale(1.1); box-shadow: 0 0 20px var(--p); }
+.mystery-box span { font-family: 'Dancing Script'; font-size: 1.2rem; opacity: 0; transform: translateY(10px); transition: 0.5s; }
+.mystery-box.revealed span { opacity: 1; transform: translateY(0); }
+#wishInput { background: transparent; border: none; border-bottom: 2px solid var(--p); color: white; font-family: 'Dancing Script'; font-size: 1.8rem; text-align: center; width: 80%; outline: none; margin: 20px 0; }
+
+#revealCakeWrap { display:none; opacity:0; transition: 1s; flex-direction: column; align-items: center; justify-content: center; width: 100%; position: relative; height: 220px; }
+.cake-body { position: relative; width: 180px; height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.cake-layer { background: #fff1f5; width: 100%; border-radius: 10px 10px 5px 5px; position: relative; border-bottom: 3px solid #f0d0d8; }
+.layer-1 { height: 50px; width: 180px; z-index: 1; }
+.layer-2 { height: 40px; width: 140px; z-index: 2; margin-bottom: -5px; }
+.layer-3 { height: 30px; width: 100px; z-index: 3; margin-bottom: -5px; }
+.icing { position: absolute; top: 0; left: 0; width: 100%; height: 12px; background: #ff85a2; border-radius: 10px 10px 20px 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+.candle { width: 8px; height: 30px; background: #ffd700; position: absolute; top: -25px; left: 50%; transform: translateX(-50%); border-radius: 4px; z-index: 10; border: 1px solid #f9a825; }
+.flame { width: 12px; height: 18px; background: radial-gradient(#fff, #ffa500, #ff4500); border-radius: 50% 50% 20% 20%; position: absolute; top: -20px; left: -2px; animation: flicker 0.1s infinite alternate; box-shadow: 0 0 15px #ffa500; }
+@keyframes flicker { 0% { transform: scale(1); } 100% { transform: scale(1.1); opacity: 0.8; } }
+
+#revealKnife { position: absolute; font-size: 50px; cursor: grab; z-index: 100; opacity: 0; transform: rotate(-45deg); filter: drop-shadow(0 0 10px var(--p)); transition: 0.5s; touch-action: none; }
+.hbd-animate { font-family: 'Dancing Script', cursive; font-size: 2.8rem; margin-bottom: 0; color: var(--p); animation: neonPulse 2.5s ease-in-out infinite alternate; cursor: pointer; transition: 0.3s; user-select: none; }
+.hbd-clicked { animation: hbd-shake 0.5s ease-in-out, neonPulse 0.5s infinite alternate !important; }
+@keyframes hbd-shake { 0%, 100% { transform: scale(1.2) rotate(0deg); } 25% { transform: scale(1.2) rotate(-5deg); } 75% { transform: scale(1.2) rotate(5deg); } }
+@keyframes neonPulse { 0% { color: var(--p); text-shadow: 0 0 10px var(--p); transform: scale(1); } 50% { color: #fff; text-shadow: 0 0 30px var(--neon-blue); transform: scale(1.05); } 100% { color: var(--p); transform: scale(1); } }
+.wish-lines { font-family: 'Dancing Script'; font-size: 1.2rem; line-height: 1.5; opacity: 0.9; margin: 15px 0; }
+.sparkle { position: absolute; width: 5px; height: 5px; background: white; border-radius: 50%; pointer-events: none; animation: spark 0.8s linear forwards; }
+@keyframes spark { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(0); opacity: 0; } }
+
+#flyingStar {
+position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
+font-size: 5rem; color: gold; z-index: 2000; display: none;
+text-shadow: 0 0 50px gold, 0 0 100px white;
+transition: all 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+filter: drop-shadow(0 0 20px gold);
+}
+#flyingStar.launch {
+display: block;
+animation: starBirth 1s forwards, shootingStar 1.5s 1s cubic-bezier(0.68, -0.55, 0.27, 1.55) forwards;
+}
+@keyframes starBirth { 0% { transform: translate(-50%, -50%) scale(0); opacity: 0; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+@keyframes shootingStar {
+0% { transform: translate(-50%, -50%) scale(1); top: 50%; left: 50%; }
+100% { transform: translate(200vw, -200vh) scale(0.5); top: -100px; left: 100vw; opacity: 0; }
+}
+
+.star-trail {
+position: fixed; background: white; border-radius: 50%; pointer-events: none; z-index: 1999;
+animation: trailFade 1.2s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
+box-shadow: 0 0 20px 2px gold, 0 0 10px 1px white;
+filter: blur(1px);
+}
+@keyframes trailFade {
+0% { transform: scale(1); opacity: 1; }
+100% { transform: scale(0.1); opacity: 0; }
+}
+
+.bloom-wrapper { position: relative; cursor: pointer; display: inline-block; transition: 0.5s; }
+#triggerLotus { font-size: 65px; transition: 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); filter: drop-shadow(0 0 15px var(--p)); }
+.secret-plate { position: absolute; top: 100%; left: 50%; transform: translateX(-50%) translateY(20px) scale(0.8); background: rgba(255, 215, 0, 0.1); border: 1px solid var(--gold); padding: 15px 20px; width: 250px; border-radius: 15px; backdrop-filter: blur(10px); color: var(--gold); font-family: 'Dancing Script'; font-size: 1.1rem; opacity: 0; pointer-events: none; transition: 0.8s; box-shadow: 0 0 20px rgba(255, 215, 0, 0.3); z-index: 5; }
+.bloom-wrapper:hover #triggerLotus, .bloom-wrapper:active #triggerLotus { transform: scale(1.3) rotate(10deg); filter: drop-shadow(0 0 30px var(--p)); }
+.bloom-wrapper:hover .secret-plate, .bloom-wrapper:active .secret-plate { opacity: 1; transform: translateX(-50%) translateY(10px) scale(1); pointer-events: auto; }
+</style>
+</head>
+<body onmousemove="createSparkle(event)" ontouchmove="createSparkle(event)">
+
+<div class="stars"></div>
+<div id="petals-container"></div>
+<div id="flyingStar">⭐</div>
+
+<div id="visualizer" class="visualizer-container hidden">
+<div class="v-bar" style="animation-delay: -0.1s"></div>
+<div class="v-bar" style="animation-delay: -0.4s"></div>
+<div class="v-bar" style="animation-delay: -0.2s"></div>
+<div class="v-bar" style="animation-delay: -0.6s"></div>
+<div class="v-bar" style="animation-delay: -0.3s"></div>
+<div class="v-bar" style="animation-delay: -0.5s"></div>
+</div>
+
+<audio id="bgMusic" loop src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
+
+<div id="page1" class="container">
+<h2 style="font-weight: 200; letter-spacing: 5px; opacity: 0.7; font-size: 0.8rem;">A SURPRISE FOR</h2>
+<h1 class="lotus-title">Lotus</h1>
+<div id="lock-section">
+<p style="font-size: 0.7rem; letter-spacing: 2px;">SURPRISE UNLOCKING IN:</p>
+<div id="countdown-timer">
+<div class="time-unit"><span id="days">00</span><div class="time-label">Days</div></div>
+<div class="time-unit"><span id="hours">00</span><div class="time-label">Hrs</div></div>
+<div class="time-unit"><span id="mins">00</span><div class="time-label">Min</div></div>
+<div class="time-unit"><span id="secs">00</span><div class="time-label">Sec</div></div>
+</div>
+<p id="lock-msg" style="font-size: 0.6rem; color: #888;">Locked until 21st March 🔒</p>
+</div>
+<button id="openBtn" class="btn-elegant hidden" onclick="startMagic()">OPEN GIFT</button>
+</div>
+
+<div id="page2" class="container hidden">
+<h2 style="font-size: 1.1rem; margin-bottom: 15px;">Click each box to reveal...</h2>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0;">
+<div class="mystery-box" onclick="revealMe(this)"><span>Kind Heart ❤️</span></div>
+<div class="mystery-box" onclick="revealMe(this)"><span>Magic Soul ✨</span></div>
+<div class="mystery-box" onclick="revealMe(this)"><span>Pure Beauty 🌸</span></div>
+<div class="mystery-box" onclick="revealMe(this)"><span>My Bestest 💎</span></div>
+</div>
+<button class="btn-elegant" onclick="showNextPage(2, 'wish')">CONTINUE</button>
+</div>
+
+<div id="pagewish" class="container hidden">
+<h2 style="font-family: 'Dancing Script'; font-size: 2rem; color: var(--p);">Make a Wish...</h2>
+<input type="text" id="wishInput" placeholder="Write here..." autocomplete="off">
+<br>
+<button class="btn-elegant" onclick="animateStar()">SEND TO SPACE ✨</button>
+</div>
+
+<div id="page3" class="container hidden">
+<div style="position: relative; height: auto; min-height: 400px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+<div class="bloom-wrapper" id="bloomContainer">
+<div id="triggerLotus" onclick="summonMagic()">🌸</div>
+<div class="secret-plate">
+Har khilta hua phool tumhari muskaan ki yaad dilata hai.<br>
+Tumhare har sapne ko haqeeqat bante dekhna chahta hoon.<br>
+Hamesha aise hi khilti raho! 💖 - Vikas
+</div>
+<div style="font-size: 0.7rem; color: var(--p); opacity: 0.6; margin-top: -10px;">(Hold to bloom)</div>
+</div>
+<div id="revealKnife">🔪</div>
+<div id="revealCakeWrap">
+    <div class="cake-body">
+        <div class="cake-layer layer-3">
+            <div class="candle"><div class="flame"></div></div>
+            <div class="icing"></div>
+        </div>
+        <div class="cake-layer layer-2">
+            <div class="icing"></div>
+        </div>
+        <div class="cake-layer layer-1">
+            <div class="icing"></div>
+        </div>
+    </div>
+    <p style="font-size: 0.6rem; color: var(--p); margin-top: 15px;">Drag knife to cut cake 🎂</p>
+</div>
+<div id="finalMessage" class="hidden">
+<h1 class="hbd-animate" onclick="specialHBDAction(this)">Happy Birthday! ✨</h1>
+<div class="wish-lines">
+May your life bloom like a lotus in every season,<br>
+Filled with endless laughter and every happy reason,<br>
+Keep shining bright, for you are truly one in a billion! 🌸
+</div>
+<button class="btn-elegant" onclick="startTypewriter()">READ MY NOTE</button>
+<br>
+<button class="btn-elegant" style="border-color: gold; color: gold; font-size: 0.6rem; margin-top: 10px;" onclick="location.reload()">REPLAY SURPRISE 🔄</button>
+</div>
+</div>
+</div>
+
+<div id="noteModal" onclick="this.style.display='none'">
+<div id="typewriter-text"></div>
+<div style="font-size: 0.8rem; margin-top: 20px; color: #888;">(Click to close)</div>
+</div>
+
+<script>
+// --- BIRTHDAY COUNTDOWN LOGIC ---
+function getNextBirthday() {
+    const now = new Date();
+    let year = now.getFullYear();
+    // Month is 0-indexed (2 = March), Day is 21
+    let bday = new Date(year, 2, 21); 
+
+    // Agar aaj 21 March ke baad ki date hai, to agle saal ka set karo
+    if (now > bday) {
+        bday.setFullYear(year + 1);
+    }
+    return bday.getTime();
+}
+
+let targetDate = getNextBirthday();
+let isUnlocked = false;
+
+const timerInterval = setInterval(function() {
+    const now = new Date().getTime();
+    const distance = targetDate - now;
+
+    const d = Math.max(0, Math.floor(distance / (1000 * 60 * 60 * 24)));
+    const h = Math.max(0, Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)));
+    const m = Math.max(0, Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60)));
+    const s = Math.max(0, Math.floor((distance % (1000 * 60)) / 1000));
+
+    document.getElementById("days").innerText = d < 10 ? "0"+d : d;
+    document.getElementById("hours").innerText = h < 10 ? "0"+h : h;
+    document.getElementById("mins").innerText = m < 10 ? "0"+m : m;
+    document.getElementById("secs").innerText = s < 10 ? "0"+s : s;
+
+    // Check if it's the big day
+    const today = new Date();
+    if (today.getMonth() === 2 && today.getDate() === 21) {
+        isUnlocked = true;
+        document.getElementById("lock-section").classList.add("hidden");
+        document.getElementById("openBtn").classList.remove("hidden");
+    } else {
+        isUnlocked = false;
+        document.getElementById("lock-section").classList.remove("hidden");
+        document.getElementById("openBtn").classList.add("hidden");
+    }
+}, 1000);
+
+// --- ORIGINAL FUNCTIONS PRESERVED ---
+function showNextPage(old, next) {
+    if (!isUnlocked && old === 1) { 
+        alert("Patience! Surprise 21st March ko khulega. 🔒🌸"); 
+        return; 
+    }
+    document.getElementById('page' + old).classList.add('hidden');
+    document.getElementById('page' + next).classList.remove('hidden');
+}
+
+function startMagic() {
+    if(!isUnlocked) return;
+    document.getElementById('bgMusic').play().catch(()=>{});
+    document.getElementById('visualizer').classList.remove('hidden');
+    showNextPage(1, 2);
+}
+
+const themes = [{p: '#ffb7c5', bg: '#1a0a0d'}, {p: '#a0c4ff', bg: '#0a111a'}, {p: '#bdb2ff', bg: '#110a1a'}];
+let themeIdx = 0;
+setInterval(() => {
+    themeIdx = (themeIdx + 1) % themes.length;
+    document.documentElement.style.setProperty('--p', themes[themeIdx].p);
+    document.documentElement.style.setProperty('--bg', themes[themeIdx].bg);
+}, 3000);
+
+function createRain() {
+    const flowers = ['🌸', '🌹', '🌺', '🌻', '🌼', '🌷', '✨', '💖', '🦋'];
+    const container = document.getElementById('petals-container');
+    setInterval(() => {
+        const petal = document.createElement('div');
+        petal.className = 'petal';
+        petal.innerHTML = flowers[Math.floor(Math.random() * flowers.length)];
+        petal.style.left = Math.random() * 100 + 'vw';
+        const speed = (Math.random() * 4 + 8);
+        petal.style.animationDuration = speed + 's';
+
+        petal.onclick = function(e) {
+            confetti({
+                particleCount: 20, spread: 50,
+                origin: { x: e.clientX / window.innerWidth, y: e.clientY / window.innerHeight },
+                colors: ['#ffb7c5', '#ff4d6d', '#ffffff']
+            });
+
+            for(let i=0; i<6; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'click-heart';
+                heart.innerHTML = '❤️';
+                heart.style.left = e.clientX + 'px';
+                heart.style.top = e.clientY + 'px';
+                heart.style.setProperty('--drift', (Math.random() * 100 - 50) + 'px');
+                heart.style.animationDelay = (Math.random() * 0.3) + 's';
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 1000);
+            }
+
+            petal.classList.add('petal-popped');
+            setTimeout(() => petal.remove(), 400);
+        };
+
+        container.appendChild(petal);
+        setTimeout(() => { if(petal.parentNode) petal.remove(); }, speed * 1000);
+    }, 250);
+}
+
+function createSparkle(e) {
+    let x = e.pageX || (e.touches ? e.touches[0].pageX : 0), y = e.pageY || (e.touches ? e.touches[0].pageY : 0);
+    const s = document.createElement('div'); s.className = 'sparkle'; s.style.left = x + 'px'; s.style.top = y + 'px';
+    document.body.appendChild(s); setTimeout(() => s.remove(), 800);
+}
+
+function revealMe(el) { if(!el.classList.contains('revealed')) { el.classList.add('revealed'); confetti({ particleCount: 15 }); } }
+
+function animateStar() {
+    if(!document.getElementById('wishInput').value) return alert("Make a wish! ✨");
+    const star = document.getElementById('flyingStar');
+    document.getElementById('pagewish').style.opacity = '0';
+    setTimeout(() => {
+        star.style.display = 'block';
+        star.classList.add('launch');
+        const trailInterval = setInterval(() => {
+            const rect = star.getBoundingClientRect();
+            if(rect.top < -50 || rect.left > window.innerWidth + 50) {
+                clearInterval(trailInterval);
+                return;
+            }
+            for(let i=0; i<3; i++) {
+                const trail = document.createElement('div');
+                trail.className = 'star-trail';
+                const size = Math.random() * 8 + 2;
+                trail.style.width = size + 'px';
+                trail.style.height = size + 'px';
+                trail.style.left = (rect.left + rect.width / 2 + (Math.random()*20-10)) + 'px';
+                trail.style.top = (rect.top + rect.height / 2 + (Math.random()*20-10)) + 'px';
+                document.body.appendChild(trail);
+                setTimeout(() => trail.remove(), 1200);
+            }
+        }, 30);
+    }, 500);
+    setTimeout(() => {
+        showNextPage('wish', 3);
+        star.style.display = 'none';
+        star.classList.remove('launch');
+    }, 3000);
+}
+
+function summonMagic() {
+    document.getElementById('bloomContainer').style.display = 'none';
+    document.getElementById('revealCakeWrap').style.display = 'flex';
+    document.getElementById('revealKnife').style.opacity = '1';
+    setTimeout(() => document.getElementById('revealCakeWrap').style.opacity = '1', 50);
+}
+
+function specialHBDAction(el) {
+    el.classList.add('hbd-clicked');
+    confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+    setTimeout(() => el.classList.remove('hbd-clicked'), 1000);
+}
+
+function startTypewriter() {
+    const text = "Dear Lotus,\n\nYou make the world brighter with your presence. May this year bloom with happiness for you!\n\nWith Love, Vikas";
+    const target = document.getElementById('typewriter-text');
+    document.getElementById('noteModal').style.display = 'block';
+    target.innerHTML = "";
+    let i = 0;
+    function type() { if (i < text.length) { target.innerHTML += text.charAt(i) === "\n" ? "<br>" : text.charAt(i); i++; setTimeout(type, 50); } }
+    type();
+}
+
+const knife = document.getElementById('revealKnife');
+let active = false, xOff = 0, yOff = 0, startX, startY;
+function drag(e) {
+    if(active) {
+        const clientX = e.type.includes('touch') ? e.touches[0].clientX : e.clientX;
+        const clientY = e.type.includes('touch') ? e.touches[0].clientY : e.clientY;
+        xOff = clientX - startX; yOff = clientY - startY;
+        knife.style.transform = `translate3d(${xOff}px, ${yOff}px, 0) rotate(-45deg)`;
+        const k = knife.getBoundingClientRect(), c = document.getElementById('revealCakeWrap').getBoundingClientRect();
+        if(k.right > c.left && k.left < c.right && k.bottom > c.top) {
+            knife.style.display = 'none';
+            document.getElementById('revealCakeWrap').style.display = 'none';
+            document.getElementById('finalMessage').classList.remove('hidden');
+            confetti({ particleCount: 200, spread: 100 });
+            active = false;
+        }
+    }
+}
+document.addEventListener("mousedown", (e) => { if(e.target===knife){ active=true; startX=e.clientX-xOff; startY=e.clientY-yOff; } });
+document.addEventListener("touchstart", (e) => { if(e.target===knife){ active=true; startX=e.touches[0].clientX-xOff; startY=e.touches[0].clientY-yOff; } }, {passive:false});
+document.addEventListener("mousemove", drag);
+document.addEventListener("touchmove", drag, {passive:false});
+document.addEventListener("mouseup", () => active = false);
+document.addEventListener("touchend", () => active = false);
+
+createRain();
+</script>
+</body>
+</html>
